@@ -10,32 +10,60 @@ import XCTest
 final class RunArgumentSampleRUITests: XCTestCase {
 
     override func setUpWithError() throws {
-        // Put setup code here. This method is called before the invocation of each test method in the class.
-
-        // In UI tests it is usually best to stop immediately when a failure occurs.
         continueAfterFailure = false
-
-        // In UI tests it’s important to set the initial state - such as interface orientation - required for your tests before they run. The setUp method is a good place to do this.
-    }
-
-    override func tearDownWithError() throws {
-        // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testMockDataConfiguration() throws {
         let app = XCUIApplication()
+        app.launchArguments = [
+            "-useMockData",
+            "-disableAnimations"
+        ]
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        XCTAssertTrue(app.staticTexts["Users (Mock Data)"].exists)
+        XCTAssertTrue(app.staticTexts["John Doe"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.staticTexts["Jane Smith"].exists)
+        XCTAssertTrue(app.staticTexts["Bob Johnson"].exists)
+    }
+
+    @MainActor
+    func testUserInteraction() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-useMockData",
+            "-disableAnimations",
+            "-resetUserDefaults"
+        ]
+        app.launch()
+
+        let addButton = app.buttons["Add Item"]
+        XCTAssertTrue(addButton.exists)
+
+        addButton.tap()
+        XCTAssertTrue(app.tables.cells.count > 0)
+    }
+
+    @MainActor
+    func testAPIConfiguration() throws {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-apiBaseURL", "https://staging.api.example.com",
+            "-disableAnimations"
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["https://staging.api.example.com"].exists)
     }
 
     @MainActor
     func testLaunchPerformance() throws {
-        // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {
-            XCUIApplication().launch()
+            let app = XCUIApplication()
+            app.launchArguments = ["-useMockData", "-disableAnimations"]
+            app.launch()
+            app.terminate()
         }
     }
 }
